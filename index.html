@@ -1,11 +1,21 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Touchline · Fan Zone</title>
-<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#21394c,transparent 65%),#090e15;color:#f7faff;font:16px/1.55 system-ui;min-height:100svh;display:grid;place-items:center}main{width:min(90%,460px);padding:42px 0}b{color:#c2ff54;letter-spacing:2px;font-style:italic}h1{font:bold clamp(50px,12vw,78px)/1 Impact,system-ui;text-transform:uppercase;margin:22px 0;letter-spacing:-2px}p,small{color:#b2c2d4}form{border-top:1px solid #354554;margin-top:30px;padding-top:24px}input,button{width:100%;font:inherit;padding:15px;border-radius:12px;margin:8px 0;background:#161f2b;border:1px solid #455268;color:white}button{background:#c2ff54;color:#101720;font-weight:800;border:0;cursor:pointer}small{display:block;overflow-wrap:anywhere}#error{color:#ffadb5}</style>
-<main><b>◢ TOUCHLINE &nbsp; / &nbsp; FAN ZONE</b><h1>Matchday</h1><p>Follow the score, check the standings and vote for your player of the match.</p>
-<form><label for="code">Tournament code or Touchline link</label><input required id="code" autocomplete="off" autocapitalize="none" placeholder="Code from the organizer"><small id="host"></small><button>Open fan zone →</button><small id="error" role="alert"></small></form>
-<p>Get the code from your tournament organizer. For venue Wi-Fi, open the local link they provide directly.</p></main>
+<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#21394c,transparent 65%),#090e15;color:#f7faff;font:16px/1.55 system-ui;min-height:100svh;display:grid;place-items:center}main{width:min(90%,460px);padding:42px 0}b{color:#c2ff54;letter-spacing:2px;font-style:italic}h1{font:bold clamp(50px,12vw,78px)/1 Impact,system-ui;text-transform:uppercase;margin:22px 0;letter-spacing:-2px}p,small{color:#b2c2d4}form{border-top:1px solid #354554;margin-top:30px;padding-top:24px}input,button{width:100%;font:inherit;padding:15px;border-radius:12px;margin:8px 0;background:#161f2b;border:1px solid #455268;color:white}button{background:#c2ff54;color:#101720;font-weight:800;border:0;cursor:pointer}small{display:block;overflow-wrap:anywhere}#error{color:#ffadb5}section{background:#15212e;border:1px solid #2b3a4b;padding:22px;border-radius:18px;margin-top:30px}h2{font-size:23px;margin:12px 0}section p{margin:0 0 16px}a{display:block;text-align:center;text-decoration:none;background:#c2ff54;color:#101720;font-weight:800;border-radius:12px;padding:15px}small{margin:12px 0 0}button{background:#253449;color:white;font-size:14px}footer{margin-top:18px;font-size:13px;color:#99aabb}</style>
+<main><b>◢ TOUCHLINE &nbsp; / &nbsp; FAN ZONE</b><h1>Matchday</h1><p>Live scores, fixtures and tournament updates.</p>
+
+<section aria-live="polite" id="panel"></section><footer id="status"></footer></main>
 <script>
-const code=document.querySelector('input'),host=document.querySelector('#host');
-function read(){const m=code.value.trim().match(/^(?:https:\/\/)?([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.trycloudflare\.com(?:\/live)?\/?)?$/i);const id=m&&m[1].length<=63?m[1]:'';host.textContent=id?'Host: '+id+'.trycloudflare.com':'';return id}
-code.value=location.hash.slice(1);read();code.oninput=read;
-document.querySelector('form').onsubmit=event=>{event.preventDefault();const id=read();if(id)location.assign('https://'+id+'.trycloudflare.com/live');else document.querySelector('#error').textContent='Enter a valid code or a trycloudflare.com live link.'}
+const panel=document.querySelector('#panel'),statusLine=document.querySelector('#status');
+function show(){
+const id=location.hash.slice(1);
+if(id.length<=63 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(id)){
+const host=id+'.trycloudflare.com';
+panel.innerHTML='<b>TOURNAMENT</b><h2>Follow the action</h2><p>Open the organizer’s match feed for scores, lineups and fan voting.</p><a rel="noreferrer">Open match center →</a><small></small>';
+panel.querySelector('a').href='https://'+host+'/live';
+panel.querySelector('small').textContent='Event host · '+host;
+statusLine.textContent='Only open tournament links shared by an organizer you trust.';
+}else{
+panel.innerHTML='<b>TOURNAMENTS</b><h2>No tournament listed yet</h2><p>Have a matchday link from the organizer? Open it directly to follow the tournament.</p><button onclick="location.reload()">Refresh</button>';
+statusLine.textContent='Touchline Fan Zone';
+}}
+window.addEventListener('hashchange',show);show()
 </script></html>
